@@ -12,8 +12,8 @@ declare module 'fastify' {
 	}
 }
 
-const databaseConfig = CONFIG.get('db');
-const appConfig = CONFIG.get('app');
+const databaseConfig = CONFIG.db;
+const appConfig = CONFIG.app;
 export const drizzlePlugin: FastifyPluginAsync = fastifyPlugin(
 	async server => {
 		const sqlite = new SqliteDatabase(databaseConfig.url);
@@ -22,7 +22,7 @@ export const drizzlePlugin: FastifyPluginAsync = fastifyPlugin(
 			...(appConfig.env === 'PROD' ? {} : {logger: true}),
 		});
 
-		// Make Prisma Client available through the fastify server instance: server.prisma
+		// Make the database available through the fastify server instance: server.database
 		server.decorate('database', database);
 
 		server.addHook('onClose', async () => {

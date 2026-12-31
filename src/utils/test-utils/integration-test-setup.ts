@@ -5,7 +5,7 @@ import {beforeEach, afterEach} from 'vitest';
 import {CONFIG} from '../../configuration/index.js';
 
 const exec = promisify(execCallback);
-const databaseConfig = CONFIG.get('db');
+const databaseConfig = CONFIG.db;
 
 beforeEach(async () => {
 	await exec(`pnpm drizzle-kit push --schema=src/db/schema.ts --dialect=sqlite --url=${databaseConfig.url}`);
