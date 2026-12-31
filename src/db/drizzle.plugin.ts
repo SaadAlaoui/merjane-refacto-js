@@ -12,8 +12,8 @@ declare module 'fastify' {
 	}
 }
 
-const databaseConfig = CONFIG.get('db');
-const appConfig = CONFIG.get('app');
+const databaseConfig = CONFIG.db;
+const appConfig = CONFIG.app;
 export const drizzlePlugin: FastifyPluginAsync = fastifyPlugin(
 	async server => {
 		const sqlite = new SqliteDatabase(databaseConfig.url);

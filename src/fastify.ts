@@ -18,7 +18,7 @@ const LOGGER_LEVELS: Record<LogLevel, LevelWithSilent> = {
 };
 
 export async function buildFastify(): Promise<FastifyInstance> {
-	const server = fastify({logger: {level: LOGGER_LEVELS[CONFIG.get('log').level]}});
+	const server = fastify({logger: {level: LOGGER_LEVELS[CONFIG.log.level]}});
 
 	await server.register(awilixPlugin());
 	await server.register(drizzlePlugin);
