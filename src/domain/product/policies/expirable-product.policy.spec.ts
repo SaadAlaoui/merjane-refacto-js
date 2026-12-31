@@ -1,0 +1,26 @@
+import {describe, it, expect} from 'vitest';
+import {expirableProductPolicy} from './expirable-product.policy.js';
+import {
+	buildProduct, fromNow, NOW, ONE_DAY, ONE_MILLISECOND,
+} from '@/utils/test-utils/product.fixture.js';
+
+describe('expirableProductPolicy', () => {
+	it('sells one unit until the expiry date', () => {
+		const product = buildProduct({type: 'EXPIRABLE', available: 10, expiryDate: fromNow(ONE_MILLISECOND)});
+
+		expect(expirableProductPolicy(product, NOW)).toEqual({available: 9});
+	});
+
+	it('announces the expiration and clears the stock from the exact expiry date', () => {
+		const product = buildProduct({type: 'EXPIRABLE', available: 10, expiryDate: NOW});
+
+		expect(expirableProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'EXPIRATION', expiryDate: NOW}});
+	});
+
+	it('also announces the expiration when out of stock but not expired yet', () => {
+		const expiryDate = fromNow(ONE_DAY);
+		const product = buildProduct({type: 'EXPIRABLE', available: 0, expiryDate});
+
+		expect(expirableProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'EXPIRATION', expiryDate}});
+	});
+});
