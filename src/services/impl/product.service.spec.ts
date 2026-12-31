@@ -1,60 +1,77 @@
 import {
 	describe, it, expect, beforeEach,
-	afterEach,
+	afterEach, vi,
 } from 'vitest';
-import {mockDeep, type DeepMockProxy} from 'vitest-mock-extended';
+import {mock, type MockProxy} from 'vitest-mock-extended';
 import {type INotificationService} from '../notifications.port.js';
-import {createDatabaseMock, cleanUp} from '../../utils/test-utils/database-tools.ts.js';
 import {ProductService} from './product.service.js';
-import {products, type Product} from '@/db/schema.js';
-import {type Database} from '@/db/type.js';
+import {type IProductRepository} from '@/repositories/product.repository.port.js';
+import {
+	buildProduct, fromNow, NOW, ONE_DAY,
+} from '@/utils/test-utils/product.fixture.js';
 
-describe('ProductService Tests', () => {
-	let notificationServiceMock: DeepMockProxy<INotificationService>;
+describe('ProductService', () => {
+	let notificationServiceMock: MockProxy<INotificationService>;
+	let productRepositoryMock: MockProxy<IProductRepository>;
 	let productService: ProductService;
-	let databaseMock: Database;
-	let databaseName: string;
-	let closeDatabase: () => void;
 
-	beforeEach(async () => {
-		({databaseMock, databaseName, close: closeDatabase} = await createDatabaseMock());
-		notificationServiceMock = mockDeep<INotificationService>();
-		productService = new ProductService({
-			ns: notificationServiceMock,
-			db: databaseMock,
-		});
+	beforeEach(() => {
+		vi.useFakeTimers({toFake: ['Date'], now: NOW});
+		notificationServiceMock = mock<INotificationService>();
+		productRepositoryMock = mock<IProductRepository>();
+		productService = new ProductService({ns: notificationServiceMock, productRepository: productRepositoryMock});
 	});
 
-	afterEach(async () => {
-		closeDatabase();
-		await cleanUp(databaseName);
+	afterEach(() => {
+		vi.useRealTimers();
 	});
 
-	it('should handle delay notification correctly', async () => {
-		// GIVEN
-		const product: Product = {
-			id: 1,
-			leadTime: 15,
-			available: 0,
-			type: 'NORMAL',
-			name: 'RJ45 Cable',
-			expiryDate: null,
-			seasonStartDate: null,
-			seasonEndDate: null,
-		};
-		await databaseMock.insert(products).values(product);
+	it('saves the new stock without notifying when the product is sold', async () => {
+		await productService.processOrderedProduct(buildProduct({id: 7, available: 10}));
 
-		// WHEN
-		await productService.notifyDelay(product.leadTime, product);
-
-		// THEN
-		expect(product.available).toBe(0);
-		expect(product.leadTime).toBe(15);
-		expect(notificationServiceMock.sendDelayNotification).toHaveBeenCalledWith(product.leadTime, product.name);
-		const result = await databaseMock.query.products.findFirst({
-			where: (product, {eq}) => eq(product.id, product.id),
-		});
-		expect(result).toEqual(product);
+		expect(productRepositoryMock.updateAvailable.mock.calls).toEqual([[7, 9]]);
+		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 0});
 	});
+
+	it('sends a delay notification without saving an unchanged stock', async () => {
+		await productService.processOrderedProduct(buildProduct({name: 'RJ45 Cable', available: 0, leadTime: 15}));
+
+		expect(notificationServiceMock.sendDelayNotification).toHaveBeenCalledWith(15, 'RJ45 Cable');
+		expectNotificationCounts({delay: 1, outOfStock: 0, expiration: 0});
+		expect(productRepositoryMock.updateAvailable).not.toHaveBeenCalled();
+	});
+
+	it('sends an out of stock notification', async () => {
+		await productService.processOrderedProduct(buildProduct({
+			type: 'SEASONAL', name: 'Grapes', seasonStartDate: fromNow(ONE_DAY), seasonEndDate: fromNow(60 * ONE_DAY),
+		}));
+
+		expect(notificationServiceMock.sendOutOfStockNotification).toHaveBeenCalledWith('Grapes');
+		expectNotificationCounts({delay: 0, outOfStock: 1, expiration: 0});
+	});
+
+	it('clears the stock and sends an expiration notification', async () => {
+		const expiryDate = fromNow(-ONE_DAY);
+
+		await productService.processOrderedProduct(buildProduct({
+			id: 7, type: 'EXPIRABLE', name: 'Milk', expiryDate,
+		}));
+
+		expect(productRepositoryMock.updateAvailable.mock.calls).toEqual([[7, 0]]);
+		expect(notificationServiceMock.sendExpirationNotification).toHaveBeenCalledWith('Milk', expiryDate);
+		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 1});
+	});
+
+	it('leaves a product of an unknown type untouched', async () => {
+		await productService.processOrderedProduct(buildProduct({type: 'UNKNOWN'}));
+
+		expect(productRepositoryMock.updateAvailable).not.toHaveBeenCalled();
+		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 0});
+	});
+
+	function expectNotificationCounts({delay, outOfStock, expiration}: {delay: number; outOfStock: number; expiration: number}) {
+		expect(notificationServiceMock.sendDelayNotification).toHaveBeenCalledTimes(delay);
+		expect(notificationServiceMock.sendOutOfStockNotification).toHaveBeenCalledTimes(outOfStock);
+		expect(notificationServiceMock.sendExpirationNotification).toHaveBeenCalledTimes(expiration);
+	}
 });
-
