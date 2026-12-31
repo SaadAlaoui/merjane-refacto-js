@@ -1,12 +1,18 @@
 import {type Product} from '@/domain/product/product.js';
+import {addDays} from '@/shared/date.js';
 
 export const NOW = new Date('2024-06-15T12:00:00.000Z');
 
-export const ONE_MILLISECOND = 1;
-export const ONE_DAY = 24 * 60 * 60 * 1000;
+export function daysFromNow(days: number): Date {
+	return addDays(NOW, days);
+}
 
-export function fromNow(milliseconds: number): Date {
-	return new Date(NOW.getTime() + milliseconds);
+export function justBefore(date: Date): Date {
+	return new Date(date.getTime() - 1);
+}
+
+export function justAfter(date: Date): Date {
+	return new Date(date.getTime() + 1);
 }
 
 export function buildProduct(overrides: Partial<Product> = {}): Product {

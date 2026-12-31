@@ -15,8 +15,7 @@ import {
 } from '@/db/schema.js';
 import {type Database} from '@/db/type.js';
 import {buildFastify} from '@/fastify.js';
-
-const NOW = new Date('2024-06-15T12:00:00.000Z');
+import {daysFromNow, NOW} from '@/utils/test-utils/product.fixture.js';
 
 type ExpectedNotifications = {
 	delay?: Array<[leadTime: number, productName: string]>;
@@ -196,10 +195,6 @@ describe('POST /orders/:orderId/processOrder', () => {
 	it('answers 400 when the order id is not a number', async () => {
 		await processOrder('abc').expect(400);
 	});
-
-	function daysFromNow(days: number): Date {
-		return new Date(NOW.getTime() + (days * 24 * 60 * 60 * 1000));
-	}
 
 	function processOrder(orderId: number | string) {
 		return supertest(fastify.server).post(`/orders/${orderId}/processOrder`);

@@ -2,7 +2,7 @@ import {describe, it, expect} from 'vitest';
 import {seasonalProductPolicy} from './seasonal-product.policy.js';
 import {type Product} from '@/domain/product/product.js';
 import {
-	buildProduct, fromNow, NOW, ONE_DAY, ONE_MILLISECOND,
+	buildProduct, daysFromNow, justAfter, justBefore, NOW,
 } from '@/utils/test-utils/product.fixture.js';
 
 describe('seasonalProductPolicy', () => {
@@ -10,8 +10,8 @@ describe('seasonalProductPolicy', () => {
 		return buildProduct({
 			type: 'SEASONAL',
 			leadTime: 5,
-			seasonStartDate: fromNow(-10 * ONE_DAY),
-			seasonEndDate: fromNow(10 * ONE_DAY),
+			seasonStartDate: daysFromNow(-10),
+			seasonEndDate: daysFromNow(10),
 			...overrides,
 		});
 	}
@@ -24,13 +24,13 @@ describe('seasonalProductPolicy', () => {
 		});
 
 		it('announces the delay when restocked exactly at the end of the season', () => {
-			const product = buildSeasonalProduct({available: 0, leadTime: 5, seasonEndDate: fromNow(5 * ONE_DAY)});
+			const product = buildSeasonalProduct({available: 0, leadTime: 5, seasonEndDate: daysFromNow(5)});
 
 			expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'DELAY', leadTime: 5}});
 		});
 
 		it('announces it is unavailable when restocked just after the end of the season', () => {
-			const product = buildSeasonalProduct({available: 0, leadTime: 5, seasonEndDate: fromNow((5 * ONE_DAY) - ONE_MILLISECOND)});
+			const product = buildSeasonalProduct({available: 0, leadTime: 5, seasonEndDate: justBefore(daysFromNow(5))});
 
 			expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});
 		});
@@ -38,14 +38,14 @@ describe('seasonalProductPolicy', () => {
 
 	describe('before the season', () => {
 		it('announces it is unavailable and keeps the stock when restocked before the end of the season', () => {
-			const product = buildSeasonalProduct({available: 10, seasonStartDate: fromNow(ONE_MILLISECOND)});
+			const product = buildSeasonalProduct({available: 10, seasonStartDate: justAfter(NOW)});
 
 			expect(seasonalProductPolicy(product, NOW)).toEqual({available: 10, notification: {type: 'OUT_OF_STOCK'}});
 		});
 
 		it('announces it is unavailable and clears the stock when restocked after the end of the season', () => {
 			const product = buildSeasonalProduct({
-				available: 10, leadTime: 90, seasonStartDate: fromNow(ONE_DAY), seasonEndDate: fromNow(60 * ONE_DAY),
+				available: 10, leadTime: 90, seasonStartDate: daysFromNow(1), seasonEndDate: daysFromNow(60),
 			});
 
 			expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});
@@ -71,7 +71,7 @@ describe('seasonalProductPolicy', () => {
 	});
 
 	it('announces it is unavailable and clears the stock after the season', () => {
-		const product = buildSeasonalProduct({available: 10, seasonEndDate: fromNow(-ONE_DAY)});
+		const product = buildSeasonalProduct({available: 10, seasonEndDate: daysFromNow(-1)});
 
 		expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});
 	});

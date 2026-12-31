@@ -2,9 +2,9 @@ import {
 	describe, it, expect, beforeEach,
 } from 'vitest';
 import {mock, type MockProxy} from 'vitest-mock-extended';
-import {OrderNotFoundError} from '../order-not-found.error.js';
 import {OrderService} from './order.service.js';
 import {type ProductService} from './product.service.js';
+import {OrderNotFoundError} from '@/domain/order/order-not-found.error.js';
 import {type IOrderRepository} from '@/repositories/order.repository.port.js';
 import {buildProduct} from '@/utils/test-utils/product.fixture.js';
 

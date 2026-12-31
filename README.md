@@ -14,7 +14,9 @@
 | `src/controllers` | HTTP : validation de la requête et réponse |
 | `src/services` | Orchestration : charger la commande, enregistrer le stock, notifier le client |
 | `src/domain/product` | Règles métier : une fonction pure par type de produit, sans dépendance technique |
+| `src/domain/order` | Commande et erreurs métier associées |
 | `src/repositories` | Accès aux données |
+| `src/shared` | Fonctions génériques, sans règle métier |
 | `src/di` | Injection des dépendances |
 
 Pour ajouter un type de produit :

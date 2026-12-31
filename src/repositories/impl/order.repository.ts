@@ -1,7 +1,8 @@
 import {eq} from 'drizzle-orm';
-import {type IOrderRepository, type OrderWithProducts} from '../order.repository.port.js';
+import {type IOrderRepository} from '../order.repository.port.js';
 import {orders} from '@/db/schema.js';
 import {type Database} from '@/db/type.js';
+import {type Order} from '@/domain/order/order.js';
 
 export class OrderRepository implements IOrderRepository {
 	private readonly db: Database;
@@ -10,7 +11,7 @@ export class OrderRepository implements IOrderRepository {
 		this.db = db;
 	}
 
-	public async findWithProducts(orderId: number): Promise<OrderWithProducts | undefined> {
+	public async findWithProducts(orderId: number): Promise<Order | undefined> {
 		const order = await this.db.query.orders.findFirst({
 			where: eq(orders.id, orderId),
 			with: {

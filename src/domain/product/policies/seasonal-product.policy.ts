@@ -1,6 +1,5 @@
 import {type ProductPolicy} from '../product-policy.js';
-
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+import {addDays} from '@/shared/date.js';
 
 export const seasonalProductPolicy: ProductPolicy = (product, now) => {
 	const {available, leadTime} = product;
@@ -13,7 +12,7 @@ export const seasonalProductPolicy: ProductPolicy = (product, now) => {
 		return {available: available - 1};
 	}
 
-	const isRestockedAfterSeason = restockingDate(now, leadTime) > seasonEndDate;
+	const isRestockedAfterSeason = addDays(now, leadTime) > seasonEndDate;
 	if (isRestockedAfterSeason) {
 		return {available: 0, notification: {type: 'OUT_OF_STOCK'}};
 	}
@@ -25,7 +24,3 @@ export const seasonalProductPolicy: ProductPolicy = (product, now) => {
 
 	return {available, notification: {type: 'DELAY', leadTime}};
 };
-
-function restockingDate(now: Date, leadTime: number): Date {
-	return new Date(now.getTime() + (leadTime * MILLISECONDS_PER_DAY));
-}

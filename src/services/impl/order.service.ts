@@ -1,5 +1,5 @@
-import {OrderNotFoundError} from '../order-not-found.error.js';
 import {type ProductService} from './product.service.js';
+import {OrderNotFoundError} from '@/domain/order/order-not-found.error.js';
 import {type IOrderRepository} from '@/repositories/order.repository.port.js';
 
 type Dependencies = {

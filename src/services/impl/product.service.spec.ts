@@ -6,9 +6,7 @@ import {mock, type MockProxy} from 'vitest-mock-extended';
 import {type INotificationService} from '../notifications.port.js';
 import {ProductService} from './product.service.js';
 import {type IProductRepository} from '@/repositories/product.repository.port.js';
-import {
-	buildProduct, fromNow, NOW, ONE_DAY,
-} from '@/utils/test-utils/product.fixture.js';
+import {buildProduct, daysFromNow, NOW} from '@/utils/test-utils/product.fixture.js';
 
 describe('ProductService', () => {
 	let notificationServiceMock: MockProxy<INotificationService>;
@@ -43,7 +41,7 @@ describe('ProductService', () => {
 
 	it('sends an out of stock notification', async () => {
 		await productService.processOrderedProduct(buildProduct({
-			type: 'SEASONAL', name: 'Grapes', seasonStartDate: fromNow(ONE_DAY), seasonEndDate: fromNow(60 * ONE_DAY),
+			type: 'SEASONAL', name: 'Grapes', seasonStartDate: daysFromNow(1), seasonEndDate: daysFromNow(60),
 		}));
 
 		expect(notificationServiceMock.sendOutOfStockNotification).toHaveBeenCalledWith('Grapes');
@@ -51,7 +49,7 @@ describe('ProductService', () => {
 	});
 
 	it('clears the stock and sends an expiration notification', async () => {
-		const expiryDate = fromNow(-ONE_DAY);
+		const expiryDate = daysFromNow(-1);
 
 		await productService.processOrderedProduct(buildProduct({
 			id: 7, type: 'EXPIRABLE', name: 'Milk', expiryDate,
@@ -64,7 +62,7 @@ describe('ProductService', () => {
 
 	it('does not notify when the stock could not be saved', async () => {
 		productRepositoryMock.updateAvailable.mockRejectedValue(new Error('Database error'));
-		const expiredProduct = buildProduct({type: 'EXPIRABLE', expiryDate: fromNow(-ONE_DAY)});
+		const expiredProduct = buildProduct({type: 'EXPIRABLE', expiryDate: daysFromNow(-1)});
 
 		await expect(productService.processOrderedProduct(expiredProduct)).rejects.toThrow('Database error');
 
