@@ -29,6 +29,17 @@ describe('OrderService', () => {
 		expect(productServiceMock.processOrderedProduct.mock.calls).toEqual([[cable], [dongle]]);
 	});
 
+	it('stops at the first product that fails', async () => {
+		const cable = buildProduct({id: 1, name: 'USB Cable'});
+		const dongle = buildProduct({id: 2, name: 'USB Dongle'});
+		orderRepositoryMock.findWithProducts.mockResolvedValue({id: 42, products: [cable, dongle]});
+		productServiceMock.processOrderedProduct.mockRejectedValueOnce(new Error('Database error'));
+
+		await expect(orderService.processOrder(42)).rejects.toThrow('Database error');
+
+		expect(productServiceMock.processOrderedProduct.mock.calls).toEqual([[cable]]);
+	});
+
 	it('rejects an order that does not exist', async () => {
 		orderRepositoryMock.findWithProducts.mockResolvedValue(undefined);
 

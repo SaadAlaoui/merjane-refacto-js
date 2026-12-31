@@ -62,6 +62,15 @@ describe('ProductService', () => {
 		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 1});
 	});
 
+	it('does not notify when the stock could not be saved', async () => {
+		productRepositoryMock.updateAvailable.mockRejectedValue(new Error('Database error'));
+		const expiredProduct = buildProduct({type: 'EXPIRABLE', expiryDate: fromNow(-ONE_DAY)});
+
+		await expect(productService.processOrderedProduct(expiredProduct)).rejects.toThrow('Database error');
+
+		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 0});
+	});
+
 	it('leaves a product of an unknown type untouched', async () => {
 		await productService.processOrderedProduct(buildProduct({type: 'UNKNOWN'}));
 

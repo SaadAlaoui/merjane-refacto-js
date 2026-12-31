@@ -17,6 +17,12 @@ describe('expirableProductPolicy', () => {
 		expect(expirableProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'EXPIRATION', expiryDate: NOW}});
 	});
 
+	it('considers the product as expired when its expiry date is missing', () => {
+		const product = buildProduct({type: 'EXPIRABLE', available: 10, expiryDate: null});
+
+		expect(expirableProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'EXPIRATION', expiryDate: null}});
+	});
+
 	it('also announces the expiration when out of stock but not expired yet', () => {
 		const expiryDate = fromNow(ONE_DAY);
 		const product = buildProduct({type: 'EXPIRABLE', available: 0, expiryDate});

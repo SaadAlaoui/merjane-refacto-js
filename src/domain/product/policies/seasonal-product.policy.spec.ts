@@ -58,6 +58,18 @@ describe('seasonalProductPolicy', () => {
 		expect(seasonalProductPolicy(product, NOW)).toEqual({available: 10, notification: {type: 'DELAY', leadTime: 5}});
 	});
 
+	it('does not sell anymore at the exact end of the season', () => {
+		const product = buildSeasonalProduct({available: 10, seasonEndDate: NOW});
+
+		expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});
+	});
+
+	it('considers the season as over when its end date is missing', () => {
+		const product = buildSeasonalProduct({available: 10, seasonEndDate: null});
+
+		expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});
+	});
+
 	it('announces it is unavailable and clears the stock after the season', () => {
 		const product = buildSeasonalProduct({available: 10, seasonEndDate: fromNow(-ONE_DAY)});
 
