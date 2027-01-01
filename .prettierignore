@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+coverage
+dist
+html
+
+# Marked "WARN: Should not be changed during the exercise"
+src/services/impl/notification.service.ts
+src/services/notifications.port.ts

@@ -1,7 +1,5 @@
 import {relations} from 'drizzle-orm';
-import {
-	text, integer, sqliteTable, primaryKey,
-} from 'drizzle-orm/sqlite-core';
+import {text, integer, sqliteTable, primaryKey} from 'drizzle-orm/sqlite-core';
 
 // Declaring enum in database
 export const products = sqliteTable('products', {
@@ -25,12 +23,20 @@ export const orders = sqliteTable('orders', {
 export type Order = typeof orders.$inferSelect;
 export type OrderInsert = typeof orders.$inferInsert;
 
-export const ordersToProducts = sqliteTable('orders_to_products', {
-	orderId: integer('order_id').references(() => orders.id).notNull(),
-	productId: integer('product_id').references(() => products.id).notNull(),
-}, t => ({
-	pk: primaryKey({columns: [t.orderId, t.productId]}),
-}));
+export const ordersToProducts = sqliteTable(
+	'orders_to_products',
+	{
+		orderId: integer('order_id')
+			.references(() => orders.id)
+			.notNull(),
+		productId: integer('product_id')
+			.references(() => products.id)
+			.notNull(),
+	},
+	t => ({
+		pk: primaryKey({columns: [t.orderId, t.productId]}),
+	}),
+);
 
 export const productsRelations = relations(products, ({many}) => ({
 	orders: many(ordersToProducts),
@@ -50,4 +56,3 @@ export const ordersToProductsRelations = relations(ordersToProducts, ({one}) => 
 		references: [orders.id],
 	}),
 }));
-

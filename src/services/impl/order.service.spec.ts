@@ -1,6 +1,4 @@
-import {
-	describe, it, expect, beforeEach,
-} from 'vitest';
+import {describe, it, expect, beforeEach} from 'vitest';
 import {mock, type MockProxy} from 'vitest-mock-extended';
 import {OrderService} from './order.service.js';
 import {type ProductService} from './product.service.js';

@@ -24,9 +24,11 @@ export class OrderRepository implements IOrderRepository {
 			},
 		});
 
-		return order && {
-			id: order.id,
-			products: order.products.map(({product}) => product),
-		};
+		return (
+			order && {
+				id: order.id,
+				products: order.products.map(({product}) => product),
+			}
+		);
 	}
 }

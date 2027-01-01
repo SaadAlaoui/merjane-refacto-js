@@ -1,7 +1,4 @@
-import {
-	describe, it, expect, beforeEach,
-	afterEach,
-} from 'vitest';
+import {describe, it, expect, beforeEach, afterEach} from 'vitest';
 import {OrderRepository} from './order.repository.js';
 import {orders, ordersToProducts, products} from '@/db/schema.js';
 import {type Database} from '@/db/type.js';
@@ -27,7 +24,10 @@ describe('OrderRepository', () => {
 	it('finds an order with its own products only', async () => {
 		const cable = buildProduct({id: 1, name: 'USB Cable'});
 		const milk = buildProduct({
-			id: 2, name: 'Milk', type: 'EXPIRABLE', expiryDate: daysFromNow(5),
+			id: 2,
+			name: 'Milk',
+			type: 'EXPIRABLE',
+			expiryDate: daysFromNow(5),
 		});
 		const productOfAnotherOrder = buildProduct({id: 3, name: 'USB Dongle'});
 		await database.insert(products).values([cable, milk, productOfAnotherOrder]);

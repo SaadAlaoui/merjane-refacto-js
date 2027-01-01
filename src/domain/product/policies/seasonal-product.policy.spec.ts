@@ -1,9 +1,7 @@
 import {describe, it, expect} from 'vitest';
 import {seasonalProductPolicy} from './seasonal-product.policy.js';
 import {type Product} from '@/domain/product/product.js';
-import {
-	buildProduct, daysFromNow, justAfter, justBefore, NOW,
-} from '@/utils/test-utils/product.fixture.js';
+import {buildProduct, daysFromNow, justAfter, justBefore, NOW} from '@/utils/test-utils/product.fixture.js';
 
 describe('seasonalProductPolicy', () => {
 	function buildSeasonalProduct(overrides: Partial<Product> = {}): Product {
@@ -45,7 +43,10 @@ describe('seasonalProductPolicy', () => {
 
 		it('announces it is unavailable and clears the stock when restocked after the end of the season', () => {
 			const product = buildSeasonalProduct({
-				available: 10, leadTime: 90, seasonStartDate: daysFromNow(1), seasonEndDate: daysFromNow(60),
+				available: 10,
+				leadTime: 90,
+				seasonStartDate: daysFromNow(1),
+				seasonEndDate: daysFromNow(60),
 			});
 
 			expect(seasonalProductPolicy(product, NOW)).toEqual({available: 0, notification: {type: 'OUT_OF_STOCK'}});

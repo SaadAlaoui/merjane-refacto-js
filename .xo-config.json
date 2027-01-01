@@ -1,16 +1,25 @@
 {
-  "extends": [
-    "plugin:@typescript-eslint/strict-type-checked",
-    "plugin:@typescript-eslint/stylistic-type-checked"
-  ],
+  "extends": ["plugin:@typescript-eslint/strict-type-checked", "plugin:@typescript-eslint/stylistic-type-checked"],
   "rules": {
     "complexity": ["error", 5],
     "max-depth": ["error", 3],
-    "max-lines-per-function": ["error", {"max": 40, "skipBlankLines": true, "skipComments": true}],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 40,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
     "max-params": ["error", 3],
     "@typescript-eslint/explicit-module-boundary-types": "error",
     "@typescript-eslint/switch-exhaustiveness-check": "error",
-    "@typescript-eslint/restrict-template-expressions": ["error", {"allowNumber": true}],
+    "@typescript-eslint/restrict-template-expressions": [
+      "error",
+      {
+        "allowNumber": true
+      }
+    ],
     "@typescript-eslint/naming-convention": [
       "error",
       {
@@ -29,22 +38,19 @@
       }
     },
     {
-      "files": [
-        "src/**/*.plugin.ts",
-        "src/controllers/*.controller.ts",
-        "src/di/di.context.ts",
-        "src/fastify.ts"
-      ],
+      "files": ["src/**/*.plugin.ts", "src/controllers/*.controller.ts", "src/di/di.context.ts", "src/fastify.ts"],
       "rules": {
         "@typescript-eslint/require-await": "off"
       }
     },
     {
-      "files": ["src/services/impl/notification.service.ts"],
+      "files": ["src/services/impl/notification.service.ts", "src/services/notifications.port.ts"],
       "rules": {
         "@typescript-eslint/explicit-module-boundary-types": "off",
-        "@typescript-eslint/no-unused-vars": "off"
+        "@typescript-eslint/no-unused-vars": "off",
+        "prettier/prettier": "off"
       }
     }
-  ]
+  ],
+  "prettier": true
 }

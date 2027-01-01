@@ -1,7 +1,4 @@
-import {
-	describe, it, expect, beforeEach,
-	afterEach, vi,
-} from 'vitest';
+import {describe, it, expect, beforeEach, afterEach, vi} from 'vitest';
 import {mock, type MockProxy} from 'vitest-mock-extended';
 import {type INotificationService} from '../notifications.port.js';
 import {ProductService} from './product.service.js';
@@ -40,9 +37,14 @@ describe('ProductService', () => {
 	});
 
 	it('sends an out of stock notification', async () => {
-		await productService.processOrderedProduct(buildProduct({
-			type: 'SEASONAL', name: 'Grapes', seasonStartDate: daysFromNow(1), seasonEndDate: daysFromNow(60),
-		}));
+		await productService.processOrderedProduct(
+			buildProduct({
+				type: 'SEASONAL',
+				name: 'Grapes',
+				seasonStartDate: daysFromNow(1),
+				seasonEndDate: daysFromNow(60),
+			}),
+		);
 
 		expect(notificationServiceMock.sendOutOfStockNotification).toHaveBeenCalledWith('Grapes');
 		expectNotificationCounts({delay: 0, outOfStock: 1, expiration: 0});
@@ -51,9 +53,14 @@ describe('ProductService', () => {
 	it('clears the stock and sends an expiration notification', async () => {
 		const expiryDate = daysFromNow(-1);
 
-		await productService.processOrderedProduct(buildProduct({
-			id: 7, type: 'EXPIRABLE', name: 'Milk', expiryDate,
-		}));
+		await productService.processOrderedProduct(
+			buildProduct({
+				id: 7,
+				type: 'EXPIRABLE',
+				name: 'Milk',
+				expiryDate,
+			}),
+		);
 
 		expect(productRepositoryMock.updateAvailable.mock.calls).toEqual([[7, 0]]);
 		expect(notificationServiceMock.sendExpirationNotification).toHaveBeenCalledWith('Milk', expiryDate);
@@ -76,7 +83,15 @@ describe('ProductService', () => {
 		expectNotificationCounts({delay: 0, outOfStock: 0, expiration: 0});
 	});
 
-	function expectNotificationCounts({delay, outOfStock, expiration}: {delay: number; outOfStock: number; expiration: number}) {
+	function expectNotificationCounts({
+		delay,
+		outOfStock,
+		expiration,
+	}: {
+		delay: number;
+		outOfStock: number;
+		expiration: number;
+	}) {
 		expect(notificationServiceMock.sendDelayNotification).toHaveBeenCalledTimes(delay);
 		expect(notificationServiceMock.sendOutOfStockNotification).toHaveBeenCalledTimes(outOfStock);
 		expect(notificationServiceMock.sendExpirationNotification).toHaveBeenCalledTimes(expiration);

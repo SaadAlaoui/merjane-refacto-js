@@ -11,8 +11,8 @@ import {OrderService} from '@/services/impl/order.service.js';
 import {ProductService} from '@/services/impl/product.service.js';
 
 declare module '@fastify/awilix' {
-
-	interface Cradle { // eslint-disable-line @typescript-eslint/consistent-type-definitions
+	// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation needs an interface
+	interface Cradle {
 		logger: FastifyBaseLogger;
 		db: Database;
 		ns: INotificationService;
@@ -23,9 +23,7 @@ declare module '@fastify/awilix' {
 	}
 }
 
-export async function configureDiContext(
-	server: FastifyInstance,
-): Promise<void> {
+export async function configureDiContext(server: FastifyInstance): Promise<void> {
 	server.diContainer.register({
 		logger: asValue(server.log),
 	});

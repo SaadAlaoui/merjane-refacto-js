@@ -16,4 +16,3 @@ afterEach(async () => {
 	await rm(databaseConfig.url);
 	console.log('✅ Database deleted');
 });
-

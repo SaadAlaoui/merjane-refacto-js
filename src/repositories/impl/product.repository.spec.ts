@@ -1,7 +1,4 @@
-import {
-	describe, it, expect, beforeEach,
-	afterEach,
-} from 'vitest';
+import {describe, it, expect, beforeEach, afterEach} from 'vitest';
 import {ProductRepository} from './product.repository.js';
 import {products} from '@/db/schema.js';
 import {type Database} from '@/db/type.js';
