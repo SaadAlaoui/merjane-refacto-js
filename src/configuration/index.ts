@@ -9,9 +9,7 @@ export type EnvType = (typeof ENVS)[number];
 export const LOG_LEVELS = ['error', 'warning', 'notice', 'info', 'debug'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
-const dotenvPath = process.env['CONFIG_PATH']
-	? path.resolve(process.cwd(), process.env['CONFIG_PATH'])
-	: undefined;
+const dotenvPath = process.env['CONFIG_PATH'] ? path.resolve(process.cwd(), process.env['CONFIG_PATH']) : undefined;
 
 if (dotenvPath) {
 	console.log(`Loading env variables from "${dotenvPath}"`);

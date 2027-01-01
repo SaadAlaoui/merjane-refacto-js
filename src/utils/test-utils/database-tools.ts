@@ -3,9 +3,7 @@ import {exec as execCallback} from 'node:child_process';
 import {promisify} from 'node:util';
 import SqliteDatabase from 'better-sqlite3';
 import {drizzle} from 'drizzle-orm/better-sqlite3';
-import {
-	uniqueNamesGenerator, adjectives, colors, animals,
-} from 'unique-names-generator';
+import {uniqueNamesGenerator, adjectives, colors, animals} from 'unique-names-generator';
 import fg from 'fast-glob';
 import * as schema from '@/db/schema.js';
 import {type Database} from '@/db/type.js';

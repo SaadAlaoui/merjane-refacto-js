@@ -22,7 +22,11 @@ function isInSeason(now: Date, startDate: Product['seasonStartDate'], endDate: D
 }
 
 /** For a product which cannot be sold now: out of its season or out of stock. */
-function decideRestocking({available, leadTime, seasonStartDate}: Product, seasonEndDate: Date, now: Date): ProductDecision {
+function decideRestocking(
+	{available, leadTime, seasonStartDate}: Product,
+	seasonEndDate: Date,
+	now: Date,
+): ProductDecision {
 	const isRestockedAfterSeason = addDays(now, leadTime) > seasonEndDate;
 	if (isRestockedAfterSeason) {
 		return outOfStock(0);
